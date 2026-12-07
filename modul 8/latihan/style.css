@@ -1,0 +1,54 @@
+body {
+  background: #fff7e6;
+  color: #1f2a44;
+}
+.wrapper {
+  max-width: 1000px;
+}
+.box {
+  padding: 16px;
+  border-radius: 0;
+}
+.box-dark {
+  background: #1f2a44;
+  color: #fff;
+}
+header.box-dark {
+  border-bottom: 5px solid #ffb703;
+}
+footer.box-dark {
+  border-top: 5px solid #ffb703;
+}
+.box-title {
+  background: #fff;
+  color: #1f2a44;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  border-left: 6px solid transparent;
+}
+.box-testimoni {
+  background: #ffd166;
+}
+.box-testimoni .box-title {
+  border-left-color: #e09f00;
+}
+.box-kritik {
+  background: #ff9aa8;
+}
+.box-kritik .box-title {
+  border-left-color: #d6344d;
+}
+.box-saran {
+  background: #7fe0c0;
+}
+.box-saran .box-title {
+  border-left-color: #0f9d77;
+}
+@media (max-width: 767.98px) {
+  .box {
+    padding: 12px;
+  }
+}

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Kalkulator</title>
+    <style>
+      :root {
+        --warna-latar-halaman: #d9dedd;
+        --warna-badan: #2b2f33;
+
+        --warna-layar: #c5d3c0;
+        --warna-teks-layar: #1d2a1b;
+
+        --warna-tombol-angka: #454b52;
+        --warna-teks-angka: #ffffff;
+
+        --warna-tombol-fungsi: #8a939b;
+        --warna-teks-fungsi: #101417;
+
+        --warna-tombol-operasi: #e8851c;
+        --warna-teks-operasi: #ffffff;
+
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --warna-latar-halaman: #0d0f10;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 20px;
+        background: var(--warna-latar-halaman);
+        font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .calc {
+        width: 100%;
+        max-width: 340px;
+        padding: 18px;
+        background: var(--warna-badan);
+        border-radius: 22px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      }
+      .screen {
+        min-height: 92px;
+        margin-bottom: 16px;
+        padding: 10px 14px;
+        background: var(--warna-layar);
+        color: var(--warna-teks-layar);
+        border-radius: 10px;
+        overflow: hidden;
+        text-align: right;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+      }
+      .expr {
+        min-height: 1.3em;
+        font-size: 0.95rem;
+        opacity: 0.7;
+        word-break: break-all;
+      }
+      .val {
+        font-family: "Courier New", monospace;
+        font-size: 2.4rem;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .keys {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+      button {
+        height: 58px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--warna-tombol-angka);
+        color: var(--warna-teks-angka);
+        font: inherit;
+        font-size: 1.4rem;
+        cursor: pointer;
+        box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+      }
+      button:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+      }
+      button:focus-visible {
+        outline: 3px solid #ffffff;
+        outline-offset: 2px;
+      }
+      .fn {
+        background: var(--warna-tombol-fungsi);
+        color: var(--warna-teks-fungsi);
+      }
+      .op {
+        background: var(--warna-tombol-operasi);
+        color: var(--warna-teks-operasi);
+      }
+      .zero {
+        grid-column: span 2;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="calc">
+      <div class="screen" aria-live="polite">
+        <div class="expr" id="expr"></div>
+        <div class="val" id="val">0</div>
+      </div>
+      <div class="keys">
+        <button class="fn" data-a="clear">C</button>
+        <button class="fn" data-a="back" aria-label="Hapus">⌫</button>
+        <button class="fn" data-a="sign">±</button>
+        <button class="op" data-o="/" aria-label="Bagi">÷</button>
+        <button data-d="7">7</button><button data-d="8">8</button
+        ><button data-d="9">9</button>
+        <button class="op" data-o="*" aria-label="Kali">×</button>
+        <button data-d="4">4</button><button data-d="5">5</button
+        ><button data-d="6">6</button>
+        <button class="op" data-o="-" aria-label="Kurang">−</button>
+        <button data-d="1">1</button><button data-d="2">2</button
+        ><button data-d="3">3</button>
+        <button class="op" data-o="+" aria-label="Jumlah">+</button>
+        <button class="zero" data-d="0">0</button>
+        <button data-d=".">,</button>
+        <button class="op" data-a="eq">=</button>
+      </div>
+    </div>
+    <script>
+      var cur = "0",
+        prev = null,
+        op = null,
+        fresh = false,
+        err = false;
+      var sim = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+      var val = document.getElementById("val"),
+        expr = document.getElementById("expr");
+      function fmt(s) {
+        return s.replace(".", ",");
+      }
+      function show() {
+        val.textContent = fmt(cur);
+        var n = cur.length;
+        val.style.fontSize = n > 12 ? "1.3rem" : n > 9 ? "1.8rem" : "2.4rem";
+        expr.textContent = op && prev !== null ? fmt(prev) + " " + sim[op] : "";
+      }
+      function calc(a, b, o) {
+        a = parseFloat(a);
+        b = parseFloat(b);
+        if (o === "/" && b === 0) return null;
+        var r =
+          o === "+" ? a + b : o === "-" ? a - b : o === "*" ? a * b : a / b;
+        return String(Math.round(r * 1e10) / 1e10);
+      }
+      function fail() {
+        cur = "Tidak bisa ÷ 0";
+        err = true;
+        prev = null;
+        op = null;
+        show();
+        val.style.fontSize = "1.2rem";
+      }
+      function reset() {
+        cur = "0";
+        prev = null;
+        op = null;
+        fresh = false;
+        err = false;
+      }
+      function digit(d) {
+        if (err) reset();
+        if (fresh) {
+          cur = "0";
+          fresh = false;
+        }
+        if (d === ".") {
+          if (cur.indexOf(".") < 0) cur += ".";
+        } else
+          cur =
+            cur === "0"
+              ? d
+              : cur.replace(/[-.]/g, "").length >= 12
+                ? cur
+                : cur + d;
+        show();
+      }
+      function oper(o) {
+        if (err) return;
+        if (op && !fresh) {
+          var r = calc(prev, cur, op);
+          if (r === null) return fail();
+          prev = r;
+          cur = r;
+        } else prev = cur;
+        op = o;
+        fresh = true;
+        show();
+      }
+      function equals() {
+        if (err || !op) return;
+        var r = calc(prev, cur, op);
+        if (r === null) return fail();
+        expr.textContent = fmt(prev) + " " + sim[op] + " " + fmt(cur) + " =";
+        cur = r;
+        prev = null;
+        op = null;
+        fresh = true;
+        val.textContent = fmt(cur);
+        var n = cur.length;
+        val.style.fontSize = n > 12 ? "1.3rem" : n > 9 ? "1.8rem" : "2.4rem";
+      }
+      document.querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var d = b.dataset;
+          if (d.d !== undefined) digit(d.d);
+          else if (d.o) oper(d.o);
+          else if (d.a === "eq") equals();
+          else if (d.a === "clear") {
+            reset();
+            show();
+          } else if (d.a === "back") {
+            if (!err && !fresh) {
+              cur =
+                cur.length > 1 && !(cur.length === 2 && cur[0] === "-")
+                  ? cur.slice(0, -1)
+                  : "0";
+              show();
+            }
+          } else if (d.a === "sign") {
+            if (!err && cur !== "0") {
+              cur = cur[0] === "-" ? cur.slice(1) : "-" + cur;
+              show();
+            }
+          }
+        });
+      });
+      document.addEventListener("keydown", function (e) {
+        var k = e.key;
+        if (/^[0-9]$/.test(k)) digit(k);
+        else if (k === "." || k === ",") digit(".");
+        else if ("+-*/".indexOf(k) >= 0) oper(k);
+        else if (k === "Enter" || k === "=") {
+          e.preventDefault();
+          equals();
+        } else if (k === "Backspace" && !err && !fresh) {
+          cur = cur.length > 1 ? cur.slice(0, -1) : "0";
+          show();
+        } else if (k === "Escape") {
+          reset();
+          show();
+        }
+      });
+    </script>
+  </body>
+</html>
